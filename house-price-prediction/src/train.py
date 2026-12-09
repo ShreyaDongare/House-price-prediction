@@ -33,7 +33,7 @@ def train_and_select(X_train, X_test, y_train, y_test):
     return best_name, best_model
 
 
-def save_model(model, path=config.MODEL_PATH) -> None:
+def save_model(model, features, path=config.MODEL_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"model": model, "features": config.FEATURES}, path)
+    joblib.dump({"model": model, "features": list(features)}, path)
     print(f"Model saved to {path}")

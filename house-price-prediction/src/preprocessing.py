@@ -29,9 +29,14 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def split_data(df: pd.DataFrame):
-    """Split into train and test sets (features X, target y)."""
-    X = df[config.FEATURES]
+def split_data(df: pd.DataFrame, features=None):
+    """Split into train and test sets (features X, target y).
+
+    The same random_state is used every time, so different feature sets get
+    exactly the same train/test rows - this keeps comparisons fair.
+    """
+    features = features or config.FEATURES
+    X = df[features]
     y = df[config.TARGET]
     return train_test_split(
         X, y, test_size=config.TEST_SIZE, random_state=config.RANDOM_STATE

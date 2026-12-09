@@ -30,3 +30,23 @@ def test_split_sizes():
     df = clean(generate_house_data(100))
     X_train, X_test, y_train, y_test = split_data(df)
     assert len(X_train) == 80 and len(X_test) == 20
+
+
+def test_engineered_features_added():
+    from src.feature_engineering import add_features
+
+    df = add_features(generate_house_data(100))
+    for col in config.ENGINEERED_FEATURES:
+        assert col in df.columns
+    assert df[config.ENGINEERED_FEATURES].notna().all().all()
+    # rooms_age must equal (bedrooms + bathrooms) * age
+    expected = (df["bedrooms"] + df["bathrooms"]) * df["age_years"]
+    assert (df["rooms_age"] == expected).all()
+
+
+def test_comparison_table_has_both_models():
+    from src.compare import compare_feature_sets
+
+    table = compare_feature_sets(generate_house_data(300))
+    assert list(table.index) == ["Baseline", "Engineered", "Change (%)"]
+    assert {"MAE", "RMSE", "R2", "CV_R2_mean"} <= set(table.columns)

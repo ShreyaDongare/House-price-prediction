@@ -17,6 +17,11 @@ SELECT_FILE = SQL_DIR / "select_houses.sql"
 # ---------- Data settings ----------
 N_ROWS = 1000
 
+# True  -> sample prices contain realistic non-linear effects
+#          (diminishing returns on area, location x area, age x rooms)
+# False -> original purely linear price formula (used as a control experiment)
+NONLINEAR_DATA = True
+
 # ---------- Model settings ----------
 FEATURES = [
     "area_sqft",
@@ -26,6 +31,20 @@ FEATURES = [
     "location_score",
     "parking",
 ]
+
+# Features created in src/feature_engineering.py
+ENGINEERED_FEATURES = [
+    "log_area",
+    "rooms_age",
+    "area_x_location",
+    "area_per_bedroom",
+]
+ALL_FEATURES = FEATURES + ENGINEERED_FEATURES
+
+# True  -> final model is trained on FEATURES + ENGINEERED_FEATURES
+# False -> final model uses only the original FEATURES (baseline)
+USE_ENGINEERED_FEATURES = True
+
 TARGET = "price"
 TEST_SIZE = 0.2
 RANDOM_STATE = 42
