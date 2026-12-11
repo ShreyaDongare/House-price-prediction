@@ -6,11 +6,13 @@ Example:
 """
 
 import argparse
+from pathlib import Path
 
 import joblib
 import pandas as pd
 
 from src import config
+from src.feature_engineering import add_features
 
 
 def load_model(path=config.MODEL_PATH):
@@ -22,10 +24,11 @@ def load_model(path=config.MODEL_PATH):
     return bundle["model"], bundle["features"]
 
 
-def predict_price(house: dict) -> float:
+def predict_price(house: dict, model_path=config.MODEL_PATH) -> float:
     """Predict the price for one house given as a dictionary."""
-    model, features = load_model()
-    row = pd.DataFrame([house])[features]
+    model, features = load_model(model_path)
+    # engineered features are rebuilt from the raw inputs, then the model's columns are picked
+    row = add_features(pd.DataFrame([house]))[features]
     return float(model.predict(row)[0])
 
 
@@ -37,6 +40,8 @@ def main() -> None:
     parser.add_argument("--age", type=int, required=True, help="Age in years")
     parser.add_argument("--location", type=int, required=True, help="Score 1-10")
     parser.add_argument("--parking", type=int, required=True, help="Parking spots")
+    parser.add_argument("--model", default=str(config.MODEL_PATH),
+                        help="saved model to use (e.g. models/best_regularized_model.pkl)")
     args = parser.parse_args()
 
     house = {
@@ -47,7 +52,7 @@ def main() -> None:
         "location_score": args.location,
         "parking": args.parking,
     }
-    price = predict_price(house)
+    price = predict_price(house, Path(args.model))
     print(f"Predicted price: Rs {price:,.0f}")
 
 

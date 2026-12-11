@@ -45,6 +45,12 @@ ALL_FEATURES = FEATURES + ENGINEERED_FEATURES
 # False -> final model uses only the original FEATURES (baseline)
 USE_ENGINEERED_FEATURES = True
 
+# ---------- Model selection (Ridge / Lasso) ----------
+BEST_MODEL_PATH = MODEL_DIR / "best_regularized_model.pkl"
+# alpha values tried by GridSearchCV: 0.01 ... 100000 (15 values, log-spaced)
+ALPHAS = [round(10 ** x, 4) for x in [-2 + i * 0.5 for i in range(15)]]
+CV_FOLDS = 5
+
 TARGET = "price"
 TEST_SIZE = 0.2
 RANDOM_STATE = 42
